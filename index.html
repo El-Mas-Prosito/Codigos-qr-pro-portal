@@ -1,0 +1,288 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef2fb">
+<title>QR Studio — Diseña tu código QR</title>
+<style>
+:root{
+ --ink:#17223b;--muted:#78839b;--blue:#3978f6;--blue2:#6ea5ff;
+ --glass:rgba(255,255,255,.66);--stroke:rgba(255,255,255,.9);
+ --shadow:0 18px 55px rgba(48,69,115,.12);--radius:24px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 12% 8%,#d9e7ff 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#e6ddff 0,transparent 30%),radial-gradient(ellipse at 70% 90%,#d9f3ff 0,transparent 32%),linear-gradient(135deg,#f4f6fc,#e9eef8);
+ background-attachment:fixed}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:22px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px}
+.glass{background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--shadow);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%)}
+.sidebar{height:calc(100vh - 44px);min-height:640px;position:sticky;top:22px;border-radius:28px;padding:22px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 28px}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#78b4ff,#2868e9);color:white;display:grid;place-items:center;font-size:25px;box-shadow:0 8px 22px #3978f644}
+.brand b{font-size:20px;letter-spacing:-.6px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.nav{display:grid;gap:7px}
+.nav a{display:flex;gap:12px;align-items:center;text-decoration:none;color:#63708a;padding:12px 13px;border-radius:14px;font-size:13px;transition:.2s}
+.nav a span{width:22px;text-align:center;font-size:17px}
+.nav a:hover,.nav a.active{background:rgba(255,255,255,.86);color:#2868e9;box-shadow:0 5px 16px #536e9c12}
+.side-bottom{margin-top:auto;padding:15px;border-radius:18px;background:linear-gradient(135deg,#e8f1ffbb,#ffffff88);font-size:12px;line-height:1.5;color:#64718b}
+.side-bottom b{color:#245fc9}
+main{min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:5px 2px 20px}
+.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#6284c1;font-weight:800}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1.5px;margin:5px 0 4px}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.status{padding:9px 13px;border-radius:30px;background:#ffffffa8;border:1px solid #fff;color:#4d6d9d;font-size:11px;white-space:nowrap}
+.status i{display:inline-block;width:7px;height:7px;background:#35bd83;border-radius:50%;margin-right:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,.75fr);gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.card{border-radius:var(--radius);padding:21px;scroll-margin-top:20px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.card-head h2{font-size:16px;letter-spacing:-.3px;margin:0}
+.step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#e6efff;color:#3473e8;font-weight:800;font-size:12px;margin-right:8px}
+.subtle{color:var(--muted);font-size:11px}
+.field{display:grid;gap:7px;margin-bottom:13px}
+.field label{font-size:11px;color:#66738e;font-weight:700;letter-spacing:.2px}
+input:not([type=color]):not([type=checkbox]),select,textarea{width:100%;border:1px solid #dce4f1;background:rgba(255,255,255,.72);padding:12px 13px;border-radius:13px;outline:none;color:#243452;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:#78a7ff;box-shadow:0 0 0 4px #6d9fff20;background:white}
+input[type=color]{width:100%;height:43px;padding:4px;border:1px solid #dce4f1;border-radius:12px;background:#ffffffb8;cursor:pointer}
+textarea{resize:vertical;min-height:70px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.checks{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 2px}
+.check{display:flex;align-items:center;gap:7px;font-size:11px;color:#687690}
+.check input{accent-color:#3978f6}
+.btn{border:0;border-radius:13px;padding:12px 17px;font-weight:750;font-size:12px;color:white;background:linear-gradient(135deg,#5794ff,#2868e9);box-shadow:0 8px 20px #3978f633;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.btn:active{transform:translateY(0)}
+.btn.light{background:#ffffffbd;color:#42699e;border:1px solid #fff;box-shadow:none}
+.btn.dark{background:linear-gradient(135deg,#253957,#132542)}
+.btn.green{background:linear-gradient(135deg,#49c99b,#15976d)}
+.btn.purple{background:linear-gradient(135deg,#ae83ed,#8050cf)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.preview-col{position:sticky;top:22px;display:grid;gap:16px}
+.preview-card{text-align:center}
+.qr-stage{padding:22px 12px 16px;border-radius:21px;background:linear-gradient(145deg,#f8fbffdd,#eaf1ffcc);border:1px solid #ffffff}
+.qr-frame{width:min(100%,280px);min-height:280px;margin:0 auto 12px;background:white;border-radius:20px;display:grid;place-items:center;padding:17px;box-shadow:0 12px 35px #354f7a18}
+#qrcode{display:flex;align-items:center;justify-content:center;min-height:245px;max-width:100%}
+#qrcode canvas,#qrcode img{max-width:100%;height:auto!important;border-radius:2px}
+.qr-placeholder{color:#9aa8bf;font-size:12px;line-height:1.6}
+.qr-placeholder .symbol{font-size:60px;color:#a9c4f5;display:block;margin-bottom:8px}
+.qr-label{font-size:11px;color:#7a88a2}
+.qr-label strong{display:block;color:#314361;font-size:14px;margin-bottom:4px}
+.preview-actions{display:flex;gap:8px;margin-top:14px}
+.preview-actions .btn{flex:1;padding:11px 8px}
+.note{font-size:10px;color:#8a96aa;line-height:1.5;margin:13px 2px 0}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{border:2px solid white;outline:1px solid #dce4f1;width:30px;height:30px;border-radius:50%;padding:0}
+.swatch.active{outline:2px solid #3478f6;outline-offset:2px}
+.block{padding:15px;border-radius:17px;background:#ffffff8c;border:1px solid #fff}
+.block h3{font-size:13px;margin:0 0 6px}
+.block p{font-size:11px;color:#73809a;line-height:1.5;margin:0}
+.feature{display:grid;grid-template-columns:42px 1fr auto;gap:11px;align-items:center;padding:14px;border-radius:17px;margin-bottom:13px}
+.feature.loyal{background:linear-gradient(120deg,#e5fff3b8,#ffffff9c);border:1px solid #d4f5e6}
+.feature.cross{background:linear-gradient(120deg,#f4eaffb8,#ffffff9c);border:1px solid #eadbff}
+.feature .emoji{font-size:27px;text-align:center}
+.feature h3{font-size:13px;margin:0 0 4px}.feature p{font-size:10px;color:#78849b;line-height:1.4;margin:0}
+.feature .btn{padding:9px 11px;font-size:10px}
+.quote{background:linear-gradient(145deg,#f8fbff,#edf3ff);border-radius:17px;padding:16px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e1e9f5;font-size:11px;color:#697791}
+.line b{color:#314361}.line.total{border:0;padding-top:14px;font-size:13px;font-weight:800;color:#253957}
+.line.total b{font-size:23px;color:#2868e9;letter-spacing:-.7px}
+.toast{display:none;padding:10px 12px;border-radius:12px;background:#e5f8ef;color:#16845e;font-size:11px;margin-top:10px}.toast.show{display:block}
+.modal{display:none;position:fixed;inset:0;background:#15244155;backdrop-filter:blur(7px);z-index:9;place-items:center;padding:18px}.modal.open{display:grid}
+.modal-box{width:min(480px,100%);border-radius:24px;padding:23px;background:#f9fbffed;border:1px solid white;box-shadow:0 25px 70px #132a5050}
+.modal-box h2{margin:0 0 8px;font-size:19px}.modal-box p{font-size:12px;color:#71809a;line-height:1.5}
+.close{float:right;border:0;border-radius:50%;width:30px;height:30px;background:#eaf0fb;color:#526482;font-size:18px}
+footer{text-align:center;color:#98a3b6;font-size:10px;padding:18px}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}.preview-col{position:static;grid-row:1}.preview-card{display:grid;grid-template-columns:minmax(230px,.8fr) 1fr;align-items:center;gap:18px;text-align:left}.preview-card .card-head{grid-column:1/-1;margin-bottom:0}.preview-card .qr-stage{grid-row:2}.preview-card .preview-info{grid-row:2}}
+@media(max-width:760px){.app{display:block;padding:11px}.sidebar{height:auto;min-height:0;position:static;margin-bottom:15px;padding:13px}.brand{padding-bottom:13px}.nav{grid-template-columns:repeat(3,1fr)}.nav a{font-size:10px;padding:9px 6px;gap:5px;justify-content:center;flex-direction:column}.side-bottom{display:none}.top{align-items:flex-start}.status{font-size:9px}.card{padding:16px}.preview-card{display:block;text-align:center}.preview-card .qr-stage{margin-top:10px}.row2{grid-template-columns:1fr 1fr}.row3{grid-template-columns:1fr 1fr}.feature{grid-template-columns:34px 1fr}.feature .btn{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar glass">
+  <div class="brand"><div class="logo">▦</div><div><b>QR Studio</b><small>Diseña algo memorable</small></div></div>
+  <nav class="nav">
+   <a class="active" href="#crear"><span>✧</span>Crear QR</a>
+   <a href="#apariencia"><span>◈</span>Personalizar</a>
+   <a href="#fidelizacion"><span>♡</span>Fidelización</a>
+   <a href="#venta"><span>✚</span>Venta cruzada</a>
+   <a href="#cotizador"><span>＄</span>Cotización</a>
+   <a href="#contacto"><span>✉</span>Contacto</a>
+  </nav>
+  <div class="side-bottom">✦ <b>Un espacio para tu marca</b><br>Genera códigos QR, personaliza sus colores y prepara experiencias para tus clientes.</div>
+ </aside>
+ <main>
+  <header class="top">
+   <div><div class="eyebrow">QR DESIGN WORKSPACE</div><h1>Tu QR, a tu manera.</h1><p>Una herramienta sencilla para crear, personalizar y cotizar.</p></div>
+   <div class="status"><i></i> Generador activo</div>
+  </header>
+  <div class="grid">
+   <div class="stack">
+    <section class="card glass" id="crear">
+     <div class="card-head"><h2><span class="step">01</span>Contenido del código</h2><span class="subtle">Información principal</span></div>
+     <div class="field"><label for="qrText">Enlace o texto que abrirá el QR</label><input id="qrText" type="text" value="https://example.com" placeholder="https://tuweb.com o escribe un texto"><span class="subtle">Puede ser una página web, ubicación, contacto o cualquier texto.</span></div>
+     <div class="row2">
+      <div class="field"><label for="qrType">Tipo de proyecto</label><select id="qrType"><option value="0">Página web / URL</option><option value="4">Menú digital</option><option value="6">Catálogo de productos</option><option value="5">Datos de contacto</option><option value="8">Promoción comercial</option><option value="10">Ubicación o mapa</option></select></div>
+      <div class="field"><label for="qrSize">Tamaño del QR</label><select id="qrSize"><option value="180">Pequeño · 180 px</option><option value="240" selected>Mediano · 240 px</option><option value="300">Grande · 300 px</option><option value="360">Impresión · 360 px</option></select></div>
+     </div>
+     <div class="checks"><label class="check"><input type="checkbox" id="includeMargin" checked> Margen blanco</label><label class="check"><input type="checkbox" id="highQuality" checked> Alta corrección de errores</label></div>
+     <div class="toast" id="qrToast"></div>
+    </section>
+    <section class="card glass" id="apariencia">
+     <div class="card-head"><h2><span class="step">02</span>Personaliza el diseño</h2><span class="subtle">Colores y estilo</span></div>
+     <div class="row2">
+      <div class="field"><label for="fg">Color del código</label><input type="color" id="fg" value="#172b55"></div>
+      <div class="field"><label for="bg">Color de fondo</label><input type="color" id="bg" value="#ffffff"></div>
+     </div>
+     <div class="field"><label>Paletas rápidas</label><div class="preset-row">
+      <button class="swatch active" title="Azul noche" style="background:linear-gradient(135deg,#172b55 50%,#fff 50%)" data-fg="#172b55" data-bg="#ffffff"></button>
+      <button class="swatch" title="Azul océano" style="background:linear-gradient(135deg,#0866c6 50%,#eff8ff 50%)" data-fg="#0866c6" data-bg="#eff8ff"></button>
+      <button class="swatch" title="Verde" style="background:linear-gradient(135deg,#087f5b 50%,#effcf5 50%)" data-fg="#087f5b" data-bg="#effcf5"></button>
+      <button class="swatch" title="Violeta" style="background:linear-gradient(135deg,#7138b8 50%,#faf3ff 50%)" data-fg="#7138b8" data-bg="#faf3ff"></button>
+      <button class="swatch" title="Negro" style="background:linear-gradient(135deg,#111 50%,#fff 50%)" data-fg="#111111" data-bg="#ffffff"></button>
+      <button class="swatch" title="Rojo" style="background:linear-gradient(135deg,#bd3151 50%,#fff5f6 50%)" data-fg="#bd3151" data-bg="#fff5f6"></button>
+     </div></div>
+     <div class="row2">
+      <div class="field"><label for="qrCaption">Texto bajo el QR</label><input id="qrCaption" value="ESCANÉAME" maxlength="28"></div>
+      <div class="field"><label for="qrStyle">Presentación</label><select id="qrStyle"><option value="simple">Minimalista</option><option value="card">Tarjeta elegante</option><option value="brand">Estilo de marca</option></select></div>
+     </div>
+     <div class="field"><label for="brandName">Nombre de tu negocio (opcional)</label><input id="brandName" placeholder="Ej. Café Aurora"></div>
+     <div class="checks"><label class="check"><input type="checkbox" id="showCaption" checked> Mostrar texto</label><label class="check"><input type="checkbox" id="showBrand"> Mostrar nombre de marca</label></div>
+     <button class="btn full" id="generateBtn">✦ Generar / actualizar mi QR</button>
+    </section>
+    <section class="card glass" id="fidelizacion">
+     <div class="card-head"><h2><span class="step">03</span>Fidelización de clientes</h2><span class="subtle">Invítalos a volver</span></div>
+     <div class="feature loyal"><div class="emoji">♡</div><div><h3>Seguimiento y recompensas</h3><p>Ofrece beneficios, cupones y mensajes para mantener la relación con tus clientes.</p></div><button class="btn green" onclick="openModal('loyal')">Configurar</button></div>
+     <div class="row2">
+      <div class="field"><label for="loyaltyType">Acción de fidelización</label><select id="loyaltyType"><option value="0">No incluir</option><option value="8">Seguimiento comercial</option><option value="10">Programa de puntos</option><option value="12">Cupón de próxima compra</option><option value="16">Seguimiento + recompensas</option></select></div>
+      <div class="field"><label for="reward">Beneficio ofrecido</label><select id="reward"><option value="0">Sin beneficio</option><option value="3">5% de descuento</option><option value="5">10% de descuento</option><option value="8">Regalo en próxima compra</option></select></div>
+     </div>
+     <div class="field"><label for="loyalMsg">Mensaje para el cliente</label><textarea id="loyalMsg" placeholder="¡Gracias por elegirnos! Vuelve pronto y disfruta de una recompensa."></textarea></div>
+    </section>
+    <section class="card glass" id="venta">
+     <div class="card-head"><h2><span class="step">04</span>Venta cruzada</h2><span class="subtle">Ofrece algo más</span></div>
+     <div class="feature cross"><div class="emoji">✚</div><div><h3>Paquetes promocionales</h3><p>Recomienda productos relacionados o crea combos especiales para aumentar el valor de cada compra.</p></div><button class="btn purple" onclick="openModal('cross')">Configurar</button></div>
+     <div class="row2">
+      <div class="field"><label for="crossType">Estrategia</label><select id="crossType"><option value="0">No incluir</option><option value="8">Producto complementario</option><option value="12">Paquete promocional</option><option value="16">Paquete + recomendación</option></select></div>
+      <div class="field"><label for="packageName">Nombre del paquete</label><input id="packageName" placeholder="Ej. Combo favorito"></div>
+     </div>
+     <div class="field"><label for="packageDetail">Productos incluidos</label><textarea id="packageDetail" placeholder="Ej. Producto principal + accesorio + descuento especial."></textarea></div>
+    </section>
+    <section class="card glass" id="cotizador">
+     <div class="card-head"><h2><span class="step">05</span>Cotización estimada</h2><span class="subtle">Soles peruanos · S/</span></div>
+     <div class="quote">
+      <div class="line"><span>Configuración inicial</span><b id="pBase">S/ 10.00</b></div>
+      <div class="line"><span>Tipo de proyecto</span><b id="pType">S/ 0.00</b></div>
+      <div class="line"><span>Diseño personalizado</span><b id="pDesign">S/ 0.00</b></div>
+      <div class="line"><span>Fidelización</span><b id="pLoyal">S/ 0.00</b></div>
+      <div class="line"><span>Venta cruzada</span><b id="pCross">S/ 0.00</b></div>
+      <div class="line"><span>Cantidad</span><b id="pQty">1 código</b></div>
+      <div class="line total"><span>Total estimado</span><b id="pTotal">S/ 10.00</b></div>
+     </div>
+     <p class="subtle" style="line-height:1.5">Tarifas de demostración editables en el código. El costo real dependerá del servicio y materiales elegidos.</p>
+     <div class="row2 no-print">
+      <button class="btn" onclick="updateQuote()">Actualizar precio</button>
+      <button class="btn light" onclick="printQuote()">Imprimir cotización</button>
+     </div>
+     <button class="btn light full no-print" style="margin-top:9px" onclick="downloadQuote()">↓ Descargar resumen .txt</button>
+     <div class="toast" id="quoteToast"></div>
+    </section>
+    <section class="card glass" id="contacto">
+     <div class="card-head"><h2><span class="step">06</span>Datos del cliente</h2><span class="subtle">Solicitud de cotización</span></div>
+     <div class="row2"><div class="field"><label for="clientName">Nombre</label><input id="clientName" placeholder="Tu nombre"></div><div class="field"><label for="clientEmail">Correo electrónico</label><input id="clientEmail" type="email" placeholder="nombre@correo.com"></div></div>
+     <div class="field"><label for="clientNote">Mensaje</label><textarea id="clientNote" placeholder="Cuéntanos qué necesitas..."></textarea></div>
+     <button class="btn full" onclick="submitRequest()">Enviar solicitud de demostración</button><div class="toast" id="contactToast"></div>
+    </section>
+   </div>
+   <aside class="preview-col">
+    <section class="card glass preview-card">
+     <div class="card-head"><h2>Vista previa</h2><span class="subtle">En vivo</span></div>
+     <div class="qr-stage">
+      <div class="qr-frame" id="qrFrame"><div id="qrcode"><div class="qr-placeholder"><span class="symbol">▦</span>Tu código QR aparecerá aquí<br>cuando pulses “Generar QR”.</div></div></div>
+      <div class="qr-label"><strong id="previewBrand">QR Studio</strong><span id="previewCaption">ESCANÉAME</span></div>
+     </div>
+     <div class="preview-info">
+      <div class="preview-actions"><button class="btn" id="downloadPng" disabled onclick="downloadQR()">↓ PNG</button><button class="btn light" id="downloadSvg" disabled onclick="downloadSVG()">↓ SVG</button></div>
+      <p class="note">El QR generado sí contiene el enlace o texto que escribas. Comprueba que el destino esté bien escrito antes de compartirlo.</p>
+     </div>
+    </section>
+    <section class="card glass">
+     <div class="card-head"><h2>Tu proyecto en resumen</h2></div>
+     <div class="block"><h3>✦ Crear y personalizar</h3><p>Genera un QR real y cambia su color, fondo, tamaño y texto.</p></div>
+     <div class="block" style="margin-top:9px"><h3>♡ Fidelización</h3><p>Diseña acciones para que el cliente regrese y recomiende tu negocio.</p></div>
+     <div class="block" style="margin-top:9px"><h3>✚ Venta cruzada</h3><p>Promociona productos complementarios y paquetes especiales.</p></div>
+    </section>
+   </aside>
+  </div>
+  <footer>QR Studio · Prototipo de creación de códigos QR · Diseño de interfaz estilo glass</footer>
+ </main>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Configurar acción</h2><p id="modalDescription"></p><div class="field"><label id="modalLabel">Nombre de la acción</label><input id="modalValue" placeholder="Escribe aquí"></div><button class="btn full" onclick="saveModal()">Guardar</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let qrInstance=null,hasQR=false,modalKind='';
+const money=n=>'S/ '+Number(n).toFixed(2);
+function notify(id,msg){const el=$(id);el.textContent=msg;el.classList.add('show');}
+function generateQR(){
+ const text=$('qrText').value.trim();
+ if(!text){notify('qrToast','Escribe un enlace o texto para generar el QR.');$('qrText').focus();return;}
+ if(typeof QRCode==='undefined'){notify('qrToast','No se pudo cargar el generador. Revisa tu conexión a internet y vuelve a intentarlo.');return;}
+ const size=+$('qrSize').value,fg=$('fg').value,bg=$('bg').value;
+ const target=$('qrcode');target.innerHTML='';
+ try{
+  qrInstance=new QRCode(target,{text:text,width:size,height:size,colorDark:fg,colorLight:bg,correctLevel:$('highQuality').checked?QRCode.CorrectLevel.H:QRCode.CorrectLevel.M});
+  hasQR=true;
+  $('downloadPng').disabled=false;$('downloadSvg').disabled=false;
+  $('qrFrame').style.padding=$('includeMargin').checked?'17px':'5px';
+  $('previewCaption').textContent=$('showCaption').checked?($('qrCaption').value||'ESCANÉAME'):'';
+  $('previewBrand').textContent=$('showBrand').checked?($('brandName').value||'Mi marca'):'QR Studio';
+  $('previewBrand').style.display=$('showBrand').checked?'block':'none';
+  $('qrFrame').style.borderRadius=$('qrStyle').value==='card'?'28px':$('qrStyle').value==='brand'?'12px':'20px';
+  notify('qrToast','¡Tu código QR se generó correctamente! Ya puedes descargarlo.');
+ }catch(e){notify('qrToast','No se pudo generar el QR. Comprueba el contenido e inténtalo otra vez.');}
+}
+function getQRCanvas(){const c=$('qrcode').querySelector('canvas');if(c)return c;const img=$('qrcode').querySelector('img');if(img){const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);return canvas;}return null;}
+function downloadQR(){const c=getQRCanvas();if(!c){notify('qrToast','Primero genera un código QR.');return;}const a=document.createElement('a');a.download='mi-codigo-qr.png';a.href=c.toDataURL('image/png');a.click();}
+function downloadSVG(){
+ const c=getQRCanvas();if(!c){notify('qrToast','Primero genera un código QR.');return;}
+ // Convert the rendered QR pixels into a self-contained SVG image.
+ const data=c.toDataURL('image/png');const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="0 0 ${c.width} ${c.height}"><image href="${data}" width="${c.width}" height="${c.height}"/></svg>`;
+ const blob=new Blob([svg],{type:'image/svg+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-codigo-qr.svg';a.click();URL.revokeObjectURL(a.href);
+}
+function updateQuote(){
+ const base=10,type=+$('qrType').value,design=($('qrStyle').value==='simple'?0:$('qrStyle').value==='card'?5:8)+($('qrSize').value>=300?5:0),loyal=+$('loyaltyType').value+ +$('reward').value,cross=+$('crossType').value;
+ const total=base+type+design+loyal+cross;
+ $('pBase').textContent=money(base);$('pType').textContent=money(type);$('pDesign').textContent=money(design);$('pLoyal').textContent=money(loyal);$('pCross').textContent=money(cross);$('pQty').textContent='1 código';$('pTotal').textContent=money(total);
+ notify('quoteToast','Cotización actualizada. Los precios son referenciales.');return{base,type,design,loyal,cross,total};
+}
+function quoteText(){const q=updateQuote();return `COTIZACIÓN — QR STUDIO\nCliente: ${$('clientName').value||'No indicado'}\nCorreo: ${$('clientEmail').value||'No indicado'}\nContenido del QR: ${$('qrText').value}\n\nConfiguración: ${money(q.base)}\nTipo de proyecto: ${money(q.type)}\nDiseño: ${money(q.design)}\nFidelización: ${money(q.loyal)}\nVenta cruzada: ${money(q.cross)}\nTOTAL ESTIMADO: ${money(q.total)}\n\nNota: precios demostrativos para prototipo académico.`;}
+function downloadQuote(){const blob=new Blob([quoteText()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cotizacion-qr-studio.txt';a.click();URL.revokeObjectURL(a.href);}
+function printQuote(){window.print();}
+function submitRequest(){const name=$('clientName').value.trim(),email=$('clientEmail').value.trim();if(!name||!email){notify('contactToast','Completa tu nombre y correo electrónico.');return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notify('contactToast','Escribe un correo electrónico válido.');return;}notify('contactToast','Solicitud validada en esta demostración. No se envió a ningún servidor.');}
+function openModal(kind){modalKind=kind;$('modalTitle').textContent=kind==='loyal'?'Configurar fidelización':'Configurar venta cruzada';$('modalDescription').textContent=kind==='loyal'?'Piensa en una acción para que tus clientes regresen: un cupón, puntos o seguimiento después de la compra.':'Crea una oferta que combine tu producto principal con otro artículo o servicio complementario.';$('modalLabel').textContent=kind==='loyal'?'Mensaje o acción':'Nombre del paquete';$('modalValue').value=kind==='loyal'?$('loyalMsg').value:$('packageName').value;$('modal').classList.add('open');}
+function closeModal(){$('modal').classList.remove('open');}
+function saveModal(){const v=$('modalValue').value.trim();if(v){if(modalKind==='loyal')$('loyalMsg').value=v;else $('packageName').value=v;}closeModal();notify('quoteToast','Configuración guardada.');updateQuote();}
+$('generateBtn').addEventListener('click',generateQR);
+['qrText','qrSize','fg','bg','includeMargin','highQuality','qrCaption','showCaption','brandName','showBrand','qrStyle'].forEach(id=>$(id).addEventListener('change',()=>{if(hasQR)generateQR();}));
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('fg').value=b.dataset.fg;$('bg').value=b.dataset.bg;if(hasQR)generateQR();}));
+['qrType','qrStyle','qrSize','loyaltyType','reward','crossType'].forEach(id=>$(id).addEventListener('change',updateQuote));
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
+updateQuote();
+</script>
+</body>
+</html>'''
+
+path = Path("/mnt/data/qr_studio_glass_funcional.html")
+path.write_text(html, encoding="utf-8")
+print(f"Archivo creado: {path} ({path.stat().st_size:,} bytes)")
